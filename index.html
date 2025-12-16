@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童识字小报生成器</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>儿童识字小报生成器</h1>
+            <p class="subtitle">为5-9岁儿童创建趣味识字海报</p>
+        </header>
+
+        <main>
+            <!-- Input Section -->
+            <section id="input-section" class="card">
+                <h2>创建新的识字小报</h2>
+                <form id="poster-form">
+                    <div class="form-group">
+                        <label for="theme">主题/场景：</label>
+                        <select id="theme" name="theme" required>
+                            <option value="">请选择主题</option>
+                            <option value="supermarket">超市</option>
+                            <option value="hospital">医院</option>
+                            <option value="park">公园</option>
+                            <option value="school">学校</option>
+                            <option value="zoo">动物园</option>
+                            <option value="home">家庭</option>
+                            <option value="custom">自定义主题</option>
+                        </select>
+                        <input type="text" id="custom-theme" placeholder="请输入自定义主题名称" style="display:none;">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="title">小报标题：</label>
+                        <input type="text" id="title" name="title" placeholder="例如：走进超市" required>
+                        <div class="title-suggestions" id="title-suggestions" style="display:none;">
+                            <p>推荐标题：</p>
+                            <div class="suggestion-buttons"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">生成小报</button>
+                </form>
+            </section>
+
+            <!-- Configuration Section -->
+            <section id="config-section" class="card">
+                <h3>生成设置</h3>
+                <div class="config-options">
+                    <div class="form-group">
+                        <label for="aspect-ratio">画面比例：</label>
+                        <select id="aspect-ratio">
+                            <option value="3:4" selected>竖版 A4 (3:4)</option>
+                            <option value="9:16">手机竖版 (9:16)</option>
+                            <option value="4:3">横版 (4:3)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="resolution">分辨率：</label>
+                        <select id="resolution">
+                            <option value="2K" selected>2K (推荐)</option>
+                            <option value="4K">4K (高清)</option>
+                            <option value="1K">1K (快速)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- API Key Section -->
+            <section id="api-section" class="card">
+                <h3>API 设置</h3>
+                <div class="form-group">
+                    <label for="api-key">Nano Banana Pro API Key：</label>
+                    <div class="api-key-input">
+                        <input type="password" id="api-key" placeholder="请输入您的 API Key">
+                        <button type="button" id="toggle-api-key" class="btn-small">显示</button>
+                    </div>
+                    <p class="api-hint">您可以在 <a href="https://kie.ai/api-key" target="_blank">https://kie.ai/api-key</a> 获取 API Key</p>
+                </div>
+            </section>
+
+            <!-- Loading Section -->
+            <section id="loading-section" class="card hidden">
+                <h2>正在生成中...</h2>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <p class="progress-text">正在创建任务...</p>
+                </div>
+                <div class="loading-animation">
+                    <div class="banana-loader"></div>
+                </div>
+            </section>
+
+            <!-- Result Section -->
+            <section id="result-section" class="card hidden">
+                <h2>生成结果</h2>
+                <div class="result-container">
+                    <div class="image-wrapper">
+                        <img id="generated-image" src="" alt="生成的识字小报">
+                    </div>
+                    <div class="result-actions">
+                        <button id="download-btn" class="btn-secondary">下载图片</button>
+                        <button id="regenerate-btn" class="btn-primary">重新生成</button>
+                        <button id="new-poster-btn" class="btn-primary">创建新小报</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/vocabularyData.js"></script>
+    <script src="js/promptGenerator.js"></script>
+    <script src="js/nanoBananaAPI.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

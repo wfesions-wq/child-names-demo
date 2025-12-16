@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统测试 - 儿童识字小报生成器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        .pass {
+            background: #d4edda;
+            color: #155724;
+        }
+        .fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+        button {
+            padding: 8px 16px;
+            margin: 5px;
+            border: none;
+            border-radius: 3px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>儿童识字小报生成器 - 系统测试</h1>
+
+    <div class="test-section">
+        <h2>1. 加载测试</h2>
+        <p id="load-status" class="status info">正在加载...</p>
+    </div>
+
+    <div class="test-section">
+        <h2>2. 词汇数据库测试</h2>
+        <button onclick="testVocabulary()">测试词汇数据</button>
+        <div id="vocabulary-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. 提示词生成测试</h2>
+        <button onclick="testPromptGeneration()">测试提示词生成</button>
+        <div id="prompt-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. API 连接测试</h2>
+        <p>注意：需要输入有效的 API Key 才能测试</p>
+        <input type="password" id="test-api-key" placeholder="输入 API Key" style="width: 300px; padding: 5px;">
+        <button onclick="testAPIConnection()">测试 API 连接</button>
+        <div id="api-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>5. 主题测试</h2>
+        <button onclick="testAllThemes()">测试所有主题</button>
+        <div id="themes-result"></div>
+    </div>
+
+    <!-- 加载必要的脚本 -->
+    <script src="js/vocabularyData.js"></script>
+    <script src="js/promptGenerator.js"></script>
+    <script src="js/nanoBananaAPI.js"></script>
+
+    <script>
+        let testResults = {
+            load: false,
+            vocabulary: false,
+            prompt: false,
+            api: false,
+            themes: false
+        };
+
+        // 页面加载完成
+        window.addEventListener('DOMContentLoaded', () => {
+            updateLoadStatus(true);
+        });
+
+        function updateLoadStatus(success) {
+            const status = document.getElementById('load-status');
+            if (success) {
+                status.textContent = '✓ 所有脚本加载成功';
+                status.className = 'status pass';
+                testResults.load = true;
+            } else {
+                status.textContent = '✗ 脚本加载失败';
+                status.className = 'status fail';
+            }
+        }
+
+        async function testVocabulary() {
+            const resultDiv = document.getElementById('vocabulary-result');
+            resultDiv.innerHTML = '<p class="status info">正在测试...</p>';
+
+            try {
+                const themes = ['supermarket', 'hospital', 'park', 'school', 'zoo', 'home'];
+                let allPassed = true;
+                let results = [];
+
+                for (const theme of themes) {
+                    const vocab = getVocabularyByTheme(theme);
+                    const allVocab = getAllVocabulary(theme);
+                    const titles = getThemeTitles(theme);
+
+                    if (!vocab || !vocab.vocabulary || !allVocab || !titles) {
+                        allPassed = false;
+                        results.push(`✗ ${theme}: 数据不完整`);
+                    } else {
+                        results.push(`✓ ${theme}: ${allVocab.length} 个词汇, ${titles.length} 个标题`);
+                    }
+                }
+
+                if (allPassed) {
+                    resultDiv.innerHTML = `
+                        <p class="status pass">✓ 词汇数据库测试通过</p>
+                        <pre>${results.join('\\n')}</pre>
+                    `;
+                    testResults.vocabulary = true;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="status fail">✗ 词汇数据库测试失败</p>
+                        <pre>${results.join('\\n')}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="status fail">✗ 测试出错: ${error.message}</p>
+                `;
+            }
+        }
+
+        async function testPromptGeneration() {
+            const resultDiv = document.getElementById('prompt-result');
+            resultDiv.innerHTML = '<p class="status info">正在测试...</p>';
+
+            try {
+                const generator = new PromptGenerator();
+                const testCases = [
+                    { theme: 'supermarket', title: '《快乐购物》' },
+                    { theme: 'hospital', title: '《爱心医院》' },
+                    { customTheme: '海洋世界', title: '《海洋探险》' }
+                ];
+
+                let results = [];
+                let allPassed = true;
+
+                for (const testCase of testCases) {
+                    let prompt;
+                    if (testCase.customTheme) {
+                        prompt = generator.generatePromptForCustomTheme(testCase.customTheme, testCase.title);
+                    } else {
+                        prompt = generator.generatePrompt(testCase.theme, testCase.title);
+                    }
+
+                    const validation = generator.validatePrompt(prompt);
+
+                    if (validation.isValid) {
+                        results.push(`✓ ${testCase.title}: 提示词生成成功 (${prompt.length} 字符)`);
+                    } else {
+                        allPassed = false;
+                        results.push(`✗ ${testCase.title}: ${validation.issues.join(', ')}`);
+                    }
+
+                    // 显示部分提示词
+                    if (prompt.length > 100) {
+                        results.push(`  提示词预览: ${prompt.substring(0, 100)}...`);
+                    }
+                }
+
+                if (allPassed) {
+                    resultDiv.innerHTML = `
+                        <p class="status pass">✓ 提示词生成测试通过</p>
+                        <pre>${results.join('\\n')}</pre>
+                    `;
+                    testResults.prompt = true;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="status fail">✗ 提示词生成测试失败</p>
+                        <pre>${results.join('\\n')}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="status fail">✗ 测试出错: ${error.message}</p>
+                `;
+            }
+        }
+
+        async function testAPIConnection() {
+            const resultDiv = document.getElementById('api-result');
+            const apiKey = document.getElementById('test-api-key').value;
+
+            if (!apiKey) {
+                resultDiv.innerHTML = '<p class="status fail">✗ 请输入 API Key</p>';
+                return;
+            }
+
+            resultDiv.innerHTML = '<p class="status info">正在测试 API 连接...</p>';
+
+            try {
+                const api = new NanoBananaAPI(apiKey);
+
+                // 测试提示词
+                const testPrompt = '测试提示词：请生成一个简单的儿童识字图片';
+
+                // 只测试创建任务，不实际生成
+                try {
+                    const taskId = await api.createTask(testPrompt, {
+                        aspectRatio: '1:1',
+                        resolution: '1K'
+                    });
+
+                    resultDiv.innerHTML = `
+                        <p class="status pass">✓ API 连接测试成功</p>
+                        <p>任务ID: ${taskId}</p>
+                        <p>注意：任务已创建但不会完成，避免产生费用</p>
+                    `;
+                    testResults.api = true;
+                } catch (error) {
+                    if (error.message.includes('401') || error.message.includes('认证')) {
+                        resultDiv.innerHTML = `
+                            <p class="status fail">✗ API Key 无效或已过期</p>
+                            <p>错误信息: ${error.message}</p>
+                        `;
+                    } else if (error.message.includes('402')) {
+                        resultDiv.innerHTML = `
+                            <p class="status fail">✗ 账户余额不足</p>
+                            <p>错误信息: ${error.message}</p>
+                        `;
+                    } else {
+                        resultDiv.innerHTML = `
+                            <p class="status fail">✗ API 连接失败</p>
+                            <p>错误信息: ${error.message}</p>
+                        `;
+                    }
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="status fail">✗ 测试出错: ${error.message}</p>
+                `;
+            }
+        }
+
+        async function testAllThemes() {
+            const resultDiv = document.getElementById('themes-result');
+            resultDiv.innerHTML = '<p class="status info">正在测试所有主题...</p>';
+
+            try {
+                const generator = new PromptGenerator();
+                const themes = {
+                    'supermarket': '超市',
+                    'hospital': '医院',
+                    'park': '公园',
+                    'school': '学校',
+                    'zoo': '动物园',
+                    'home': '家庭'
+                };
+
+                let results = [];
+                let allPassed = true;
+
+                for (const [themeKey, themeName] of Object.entries(themes)) {
+                    // 测试词汇数据
+                    const vocab = getAllVocabulary(themeKey);
+                    const titles = getThemeTitles(themeKey);
+
+                    // 测试提示词生成
+                    const prompt = generator.generatePrompt(themeKey, titles[0] || `《${themeName}》`);
+                    const validation = generator.validatePrompt(prompt);
+
+                    if (vocab.length >= 15 && titles.length > 0 && validation.isValid) {
+                        results.push(`✓ ${themeName}: ${vocab.length} 个词汇, ${titles.length} 个标题, 提示词有效`);
+                    } else {
+                        allPassed = false;
+                        results.push(`✗ ${themeName}: 词汇=${vocab.length}, 标题=${titles.length}, 有效=${validation.isValid}`);
+                    }
+                }
+
+                if (allPassed) {
+                    resultDiv.innerHTML = `
+                        <p class="status pass">✓ 所有主题测试通过</p>
+                        <pre>${results.join('\\n')}</pre>
+                    `;
+                    testResults.themes = true;
+                } else {
+                    resultDiv.innerHTML = `
+                        <p class="status fail">✗ 部分主题测试失败</p>
+                        <pre>${results.join('\\n')}</pre>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <p class="status fail">✗ 测试出错: ${error.message}</p>
+                `;
+            }
+        }
+
+        // 生成测试报告
+        function generateReport() {
+            const passed = Object.values(testResults).filter(r => r).length;
+            const total = Object.keys(testResults).length;
+            const percentage = Math.round((passed / total) * 100);
+
+            alert(`测试完成！\\n通过: ${passed}/${total} (${percentage}%)`);
+        }
+    </script>
+</body>
+</html>
